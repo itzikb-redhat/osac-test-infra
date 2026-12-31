@@ -528,7 +528,6 @@
   # manager created with it authenticates regardless of what an older run
   # published. Falls back to the published password when no fixed one is set.
   when:
-    - _csp_manager_check.json | length > 0
     - >-
       (lab_vast_csi_password | length > 0)
       or (_csp_env_password.stdout | trim | length > 0)
@@ -567,6 +566,7 @@
 
 - name: Generate the CSI password
   when:
+    - _csp_csi_password is not defined
     - _csp_manager_check.json | length == 0
     - not lab_vast_csi_password
   ansible.builtin.set_fact:
@@ -581,6 +581,7 @@
 
 - name: Use the configured CSI password
   when:
+    - _csp_csi_password is not defined
     - _csp_manager_check.json | length == 0
     - lab_vast_csi_password
   ansible.builtin.set_fact:
